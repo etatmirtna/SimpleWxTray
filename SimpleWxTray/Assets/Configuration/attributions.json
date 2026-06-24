@@ -1,0 +1,49 @@
+{
+    "attributions": [
+        {
+            "category": "Weather Icons",
+            "items": [
+                {
+                    "name": "Oxygen Icons",
+                    "author": "Oxygen Team / KDE (https://www.iconarchive.com/icons/oxygen-icons.org/oxygen/authors.txt)",
+                    "source": "https://github.com/KDE/oxygen-icons",
+                    "license": "LGPL (https://www.gnu.org/licenses/lgpl-3.0.html)"
+                }
+            ]
+        },
+        {
+            "category": "Weather Data",
+            "items": [
+                {
+                    "name": "National Weather Service API",
+                    "author": "NOAA / NWS",
+                    "source": "https://www.weather.gov/documentation/services-web-api",
+                    "license": "Public Domain"
+                },
+                {
+                    "name": "IP Geolocation",
+                    "author": "ip-api.com",
+                    "source": "http://ip-api.com",
+                    "license": "Free for non-commercial use"
+                }
+            ]
+        },
+        {
+            "category": "Space Weather Data",
+            "items": [
+                {
+                    "name": "NOAA Space Weather Prediction Center",
+                    "author": "NOAA SWPC",
+                    "source": "https://www.swpc.noaa.gov",
+                    "license": "Public Domain"
+                },
+                {
+                    "name": "HamQSL Solar-Terrestrial Data",
+                    "author": "N0NBH / HamQSL.com",
+                    "source": "https://www.hamqsl.com/solarxml.php",
+                    "license": "Free for non-commercial use with attribution"
+                }
+            ]
+        }
+    ]
+}

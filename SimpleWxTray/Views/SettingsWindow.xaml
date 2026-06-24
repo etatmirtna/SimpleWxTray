@@ -1,0 +1,252 @@
+﻿<!-- ══════════════════════════════════════════════════════════════
+     Views/SettingsWindow.xaml  — REPLACE (Phase 4)
+     Change: locations grid gains a 5th column with 🔍 Lookup button.
+     ══════════════════════════════════════════════════════════════ -->
+<Window x:Class="SimpleWxTray.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SimpleWxTray Settings"
+        Width="500" SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="#1A1A1A">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="Fg"     Color="#CCCCCC"/>
+        <SolidColorBrush x:Key="Dim"    Color="#888888"/>
+        <SolidColorBrush x:Key="Amber"  Color="#FFA500"/>
+        <SolidColorBrush x:Key="Bg"     Color="#111111"/>
+        <SolidColorBrush x:Key="Input"  Color="#252525"/>
+        <SolidColorBrush x:Key="Border" Color="#333333"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Background"  Value="{StaticResource Input}"/>
+            <Setter Property="Foreground"  Value="{StaticResource Fg}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Border}"/>
+            <Setter Property="FontFamily"  Value="Consolas"/>
+            <Setter Property="FontSize"    Value="11"/>
+            <Setter Property="Padding"     Value="4,2"/>
+            <Setter Property="Height"      Value="24"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize"   Value="11"/>
+            <Setter Property="Margin"     Value="0,4"/>
+        </Style>
+        <Style TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize"   Value="11"/>
+            <Setter Property="Margin"     Value="0,0,16,0"/>
+        </Style>
+        <Style TargetType="TextBlock" x:Key="Label">
+            <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize"   Value="10"/>
+            <Setter Property="Margin"     Value="0,0,0,2"/>
+        </Style>
+        <Style TargetType="TextBlock" x:Key="SectionHdr">
+            <Setter Property="Foreground" Value="{StaticResource Amber}"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize"   Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin"     Value="0,10,0,6"/>
+        </Style>
+
+        <!-- Lookup button: transparent until hover -->
+        <Style x:Key="LookupBtn" TargetType="Button">
+            <Setter Property="Background"      Value="Transparent"/>
+            <Setter Property="Foreground"      Value="#FFA500"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush"     Value="#333333"/>
+            <Setter Property="FontFamily"      Value="Consolas"/>
+            <Setter Property="FontSize"        Value="11"/>
+            <Setter Property="Padding"         Value="4,2"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="Height"          Value="24"/>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel Margin="16">
+        <TextBlock DockPanel.Dock="Top"
+                   Text="⚡ SimpleWxTray — Settings"
+                   FontFamily="Consolas" FontSize="14" FontWeight="Bold"
+                   Foreground="{StaticResource Amber}" Margin="0,0,0,10"/>
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Save" Width="80" Margin="0,0,8,0"
+                    Background="#FFA500" Foreground="#111111"
+                    FontWeight="Bold" FontFamily="Consolas" FontSize="11"
+                    Click="Save_Click"/>
+            <Button Content="Cancel" Width="80"
+                    Background="{StaticResource Input}" Foreground="{StaticResource Fg}"
+                    FontFamily="Consolas" FontSize="11"
+                    Click="Cancel_Click"/>
+        </StackPanel>
+
+        <TabControl Background="{StaticResource Bg}"
+                    BorderBrush="{StaticResource Border}"
+                    Foreground="{StaticResource Fg}">
+
+            <!-- ── Locations tab ── -->
+            <TabItem Header="Locations" FontFamily="Consolas" Foreground="{StaticResource Fg}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="8">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                   Text="Enter a city name then click 🔍 to auto-fill the coordinates.  You can also type lat/lon manually."/>
+
+                        <!-- Column headers -->
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="68"/>
+                                <ColumnDefinition Width="68"/>
+                                <ColumnDefinition Width="68"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="#"        Style="{StaticResource Label}"/>
+                            <TextBlock Grid.Column="1" Text="Name"     Style="{StaticResource Label}" Margin="4,0"/>
+                            <TextBlock Grid.Column="2" Text="Latitude" Style="{StaticResource Label}" Margin="0,0,4,0"/>
+                            <TextBlock Grid.Column="3" Text="Longitude" Style="{StaticResource Label}" Margin="0,0,4,0"/>
+                            <TextBlock Grid.Column="4" Text="Lookup"   Style="{StaticResource Label}"/>
+                        </Grid>
+
+                        <!-- 5 location rows, each with a 🔍 Lookup button -->
+                        <ItemsControl ItemsSource="{Binding Favorites}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="20"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                                <ColumnDefinition Width="68"/>
+                                                <ColumnDefinition Width="68"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Slot # -->
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding SlotNumber}"
+                                                       Foreground="{StaticResource Amber}"
+                                                       FontFamily="Consolas" FontSize="11"
+                                                       VerticalAlignment="Center"/>
+
+                                            <!-- City Name -->
+                                            <TextBox Grid.Column="1" Margin="4,0,4,0"
+                                                     Text="{Binding Name, Mode=TwoWay,
+                                                           UpdateSourceTrigger=PropertyChanged}"/>
+
+                                            <!-- Latitude -->
+                                            <TextBox Grid.Column="2" Margin="0,0,4,0"
+                                                     Text="{Binding LatStr, Mode=TwoWay,
+                                                           UpdateSourceTrigger=PropertyChanged}"/>
+
+                                            <!-- Longitude -->
+                                            <TextBox Grid.Column="3" Margin="0,0,4,0"
+                                                     Text="{Binding LonStr, Mode=TwoWay,
+                                                           UpdateSourceTrigger=PropertyChanged}"/>
+
+                                            <!-- 🔍 Lookup button -->
+                                            <Button Grid.Column="4"
+                                                    Style="{StaticResource LookupBtn}"
+                                                    IsEnabled="{Binding IsNotLooking}"
+                                                    Command="{Binding DataContext.LookupCommand,
+                                                             RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip="{Binding LookupStatus}">
+                                                <Button.Content>
+                                                    <TextBlock FontFamily="Consolas" FontSize="11">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Text" Value="🔍 Lookup"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsLooking}" Value="True">
+                                                                        <Setter Property="Text" Value="  …  "/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Button.Content>
+                                            </Button>
+                                        </Grid>
+
+                                        <!-- Status line below the row (only visible after a lookup) -->
+                                        <TextBlock Text="{Binding LookupStatus}"
+                                                   FontFamily="Consolas" FontSize="9"
+                                                   Foreground="{StaticResource Dim}"
+                                                   Margin="24,1,0,0"
+                                                   Visibility="{Binding HasLookupStatus,
+                                                               Converter={StaticResource BoolToVis}}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Separator Background="{StaticResource Border}" Margin="0,8"/>
+                        <TextBlock Style="{StaticResource Label}"
+                                   Text="Default favorite shown when geolocation is off:"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <TextBlock Text="Default favorite (1–5):" Foreground="{StaticResource Fg}"
+                                       FontFamily="Consolas" FontSize="11"
+                                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Width="40" Text="{Binding DefaultFavorite, Mode=TwoWay,
+                                           UpdateSourceTrigger=LostFocus}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ── General tab ── -->
+            <TabItem Header="General" FontFamily="Consolas" Foreground="{StaticResource Fg}">
+                <StackPanel Margin="8">
+                    <TextBlock Text="Location" Style="{StaticResource SectionHdr}"/>
+                    <CheckBox Content="Auto-detect location on startup (ip-api.com)"
+                              IsChecked="{Binding UseGeolocation, Mode=TwoWay}"/>
+
+                    <TextBlock Text="Temperature Units" Style="{StaticResource SectionHdr}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Content="Fahrenheit (°F)" IsChecked="{Binding IsUnitF, Mode=TwoWay}"/>
+                        <RadioButton Content="Celsius (°C)"    IsChecked="{Binding IsUnitC, Mode=TwoWay}"/>
+                    </StackPanel>
+
+                    <TextBlock Text="Refresh Interval" Style="{StaticResource SectionHdr}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Weather refresh every"
+                                   Foreground="{StaticResource Fg}" FontFamily="Consolas" FontSize="11"
+                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox Width="48"
+                                 Text="{Binding RefreshInterval, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"/>
+                        <TextBlock Text=" minutes (10–120)"
+                                   Foreground="{StaticResource Dim}" FontFamily="Consolas" FontSize="11"
+                                   VerticalAlignment="Center" Margin="4,0,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+            </TabItem>
+
+            <!-- ── Display tab ── -->
+            <TabItem Header="Display" FontFamily="Consolas" Foreground="{StaticResource Fg}">
+                <StackPanel Margin="8">
+                    <TextBlock Text="Visible Sections" Style="{StaticResource SectionHdr}"/>
+                    <TextBlock Text="Toggle which sections appear in the popup."
+                               Style="{StaticResource Label}" Margin="0,0,0,8"/>
+                    <CheckBox Content="Space Weather  (K-index, SFI, X-Ray, Solar Wind, Particles)"
+                              IsChecked="{Binding ShowSpaceWx, Mode=TwoWay}"/>
+                    <CheckBox Content="HamQSL  (Sunspots, A-index, Bz, Aurora, MUF)"
+                              IsChecked="{Binding ShowBandConds, Mode=TwoWay}"/>
+                    <CheckBox Content="Band Conditions  (80m–2m)"
+                              IsChecked="{Binding ShowBandConds, Mode=TwoWay}"/>
+                    <CheckBox Content="7-Day Forecast Strip"
+                              IsChecked="{Binding Show7Day, Mode=TwoWay}"/>
+                    <CheckBox Content="Migraine Index"
+                              IsChecked="{Binding ShowMigraine, Mode=TwoWay}"/>
+                </StackPanel>
+            </TabItem>
+
+        </TabControl>
+    </DockPanel>
+</Window>

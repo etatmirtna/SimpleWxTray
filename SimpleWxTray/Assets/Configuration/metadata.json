@@ -1,0 +1,10 @@
+{
+    "uuid": "simplewx@wd8ta",
+    "name": "SimpleWx",
+    "description": "Simple weather tray application using national weather service and space weather data",
+    "version": "1.0",
+    "author": "WD8TA",
+    "max-instances": "1",
+    "prevent-decoration": true,
+    "application-id": "A2BC14AB-227B-4F0D-AFA9-9CB9F5470FCA"
+}
